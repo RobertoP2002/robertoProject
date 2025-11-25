@@ -1,0 +1,66 @@
+{% extends 'index.html' %}
+{% block contenido %}
+{% if messages %}
+{% for msj in messages %}
+<script>
+    Swal.fire('{{ msj }}', '', 'success').then(() => {
+        window.location.href = '{{ ruta }}';
+    });
+</script>
+{% endfor %}
+{% endif %}
+
+<div class="container my-4">
+    <div class="card card-custom">
+        <div class="card-header bg-primary text-white">
+            <h3 class="mb-0">{{ titulo }}</h3>
+        </div>
+        <div class="card-body">
+            <form method="post" enctype="multipart/form-data" id="formulario">
+                {% csrf_token %}
+                {{ form.as_p }}
+                <div class="mt-3 text-center">
+                    <button type="button" class="btn btn-secondary" onclick="limpiarFormulario()">Limpiar</button>
+                    <button type="submit" class="btn btn-primary">Guardar</button>
+                </div>
+            </form>
+            <div class="mt-3">
+                <a href="{{ ruta }}" class="btn btn-secondary">Volver</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+function limpiarFormulario() {
+    const form = document.getElementById('formulario');
+    
+    form.querySelectorAll('input[type="text"], input[type="number"], input[type="email"], input[type="tel"], input[type="date"]').forEach(field => {
+        field.value = '';
+    });
+    
+    form.querySelectorAll('textarea').forEach(field => {
+        field.value = '';
+    });
+    
+    form.querySelectorAll('input[type="file"]').forEach(field => {
+        field.value = '';
+    });
+    
+    form.querySelectorAll('select').forEach(field => {
+        field.selectedIndex = 0;
+    });
+    
+    form.querySelectorAll('input[type="checkbox"], input[type="radio"]').forEach(field => {
+        field.checked = false;
+    });
+    
+    Swal.fire({
+        icon: 'success',
+        title: 'Formulario limpiado',
+        showConfirmButton: false,
+        timer: 1000
+    });
+}
+</script>
+{% endblock %}

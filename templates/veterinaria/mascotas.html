@@ -1,0 +1,132 @@
+{% extends 'index.html' %}
+{% block contenido %}
+<div class="container my-4">
+    <div class="card card-custom">
+        <div class="card-header bg-info text-white">
+            <h3 class="mb-0">{{ titulo }}</h3>
+        </div>
+        <div class="card-body">
+            {% if perms.pobleteApp.add_mascota %}
+            <div class="mb-3 d-flex justify-content-between">
+                <a href="{% url 'cmascota' %}" class="btn btn-primary text-white">+ Nueva Mascota</a>
+                <div>
+                    <button type="button" onclick="exportarMascotasExcel()" class="btn btn-success me-2">Exportar Excel</button>
+                    <button type="button" onclick="exportarMascotasPDF()" class="btn btn-danger">Exportar PDF</button>
+                </div>
+            </div>
+            {% endif %}
+            
+            {% if mascotas %}
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead class="table-dark">
+                        <tr>
+                            <th>Código</th>
+                            <th>Nombre</th>
+                            <th>Dueño</th>
+                            <th>Edad</th>
+                            <th>Especie</th>
+                            <th>Peso (kg)</th>
+                            <th>Historial</th>
+                            {% if perms.pobleteApp.change_mascota or perms.pobleteApp.delete_mascota %}
+                            <th class="text-center">Acciones</th>
+                            {% endif %}
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for m in mascotas %}
+                        <tr>
+                            <td class="align-middle">{{ m.codigo }}</td>
+                            <td class="align-middle"><strong>{{ m.nombre }}</strong></td>
+                            <td class="align-middle">{{ m.dueño.nombre }} {{ m.dueño.apellido }}</td>
+                            <td class="align-middle">{{ m.edad }} años</td>
+                            <td class="align-middle">{{ m.especie }}</td>
+                            <td class="align-middle">{{ m.peso_kg }} kg</td>
+                            <td class="align-middle">{{ m.descripcion|truncatewords:5 }}</td>
+                            {% if perms.pobleteApp.change_mascota or perms.pobleteApp.delete_mascota %}
+                            <td class="text-center align-middle">
+                                {% if perms.pobleteApp.change_mascota %}
+                                <a href="{% url 'emascota' m.codigo %}" class="btn btn-sm btn-primary">Editar</a>
+                                {% endif %}
+                                {% if perms.pobleteApp.delete_mascota %}
+                                <button class="btn btn-sm btn-danger" onclick="eliminar('{{ m.codigo }}')">Eliminar</button>
+                                {% endif %}
+                            </td>
+                            {% endif %}
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            
+            <nav aria-label="Page navigation">
+                <ul class="pagination justify-content-center">
+                    {% if mascotas.has_previous %}
+                    <li class="page-item">
+                        <a class="page-link" href="?page={{ mascotas.previous_page_number }}">Anterior</a>
+                    </li>
+                    {% else %}
+                    <li class="page-item disabled">
+                        <span class="page-link">Anterior</span>
+                    </li>
+                    {% endif %}
+                    
+                    {% for num in mascotas.paginator.page_range %}
+                        {% if mascotas.number == num %}
+                        <li class="page-item active">
+                            <span class="page-link">{{ num }}</span>
+                        </li>
+                        {% elif num > mascotas.number|add:'-3' and num < mascotas.number|add:'3' %}
+                        <li class="page-item">
+                            <a class="page-link" href="?page={{ num }}">{{ num }}</a>
+                        </li>
+                        {% endif %}
+                    {% endfor %}
+                    
+                    {% if mascotas.has_next %}
+                    <li class="page-item">
+                        <a class="page-link" href="?page={{ mascotas.next_page_number }}">Siguiente</a>
+                    </li>
+                    {% else %}
+                    <li class="page-item disabled">
+                        <span class="page-link">Siguiente</span>
+                    </li>
+                    {% endif %}
+                </ul>
+            </nav>
+            {% else %}
+            <div class="alert alert-info">No hay mascotas registradas</div>
+            {% endif %}
+            
+            <a href="{% url 'inicio' %}" class="btn btn-secondary">Volver</a>
+        </div>
+    </div>
+</div>
+
+<script>
+    const eliminar = (id) => {
+        Swal.fire({
+            title: "¿Eliminar esta mascota?",
+            text: "Esta acción no se puede revertir",
+            icon: "warning",
+            showCancelButton: true,
+            confirmButtonColor: "#dc3545",
+            cancelButtonColor: "#6c757d",
+            confirmButtonText: "Sí, eliminar",
+            cancelButtonText: "Cancelar"
+        }).then((result) => {
+            if (result.isConfirmed) {
+                window.location.href = '/veterinaria/eliminarmascota/' + id;
+            }
+        });
+    }
+
+    const exportarMascotasExcel = () => {
+        window.open('/veterinaria/mascotasexcel/', '_blank');
+    }
+
+    const exportarMascotasPDF = () => {
+        window.open('/veterinaria/mascotaspdf/', '_blank');
+    }
+</script>
+{% endblock %}

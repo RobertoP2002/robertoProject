@@ -1,0 +1,172 @@
+{% extends 'index.html' %}
+{% block contenido %}
+<div class="container my-4">
+    <div class="card card-custom">
+        <div class="card-header bg-warning text-dark">
+            <h3 class="mb-0">{{ titulo }}</h3>
+        </div>
+        <div class="card-body">
+            
+            <form method="post" class="mb-3">
+                {% csrf_token %}
+                <div class="row g-2">
+                    <div class="col-md-4">
+                        <label class="form-label">Nombre</label>
+                        {{ form.nombre }}
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label">Marca</label>
+                        {{ form.marca }}
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label">Especie</label>
+                        {{ form.especie }}
+                    </div>
+                </div>
+                <div class="mt-3 d-flex justify-content-between">
+                    <button type="submit" class="btn btn-primary">Buscar</button>
+                    <div>
+                        <button type="button" onclick="exportar()" class="btn btn-success me-2">Exportar Excel</button>
+                        <button type="button" onclick="exportarPDF()" class="btn btn-danger">Exportar PDF</button>
+                    </div>
+                </div>
+            </form>
+            
+            {% if perms.pobleteApp.add_medicamento %}
+            <div class="mb-3">
+                <a href="{% url 'cmedicamento' %}" class="btn btn-primary">+ Nuevo Medicamento</a>
+            </div>
+            {% endif %}
+            
+            {% if medicamentos %}
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead class="table-dark">
+                        <tr>
+                            <th>Código</th>
+                            <th>Nombre</th>
+                            <th>Marca</th>
+                            <th>Especie</th>
+                            <th>Edad Mínima</th>
+                            <th>F. Emisión</th>
+                            <th>F. Vencimiento</th>
+                            <th>Foto</th>
+                            {% if perms.pobleteApp.change_medicamento or perms.pobleteApp.delete_medicamento %}
+                            <th class="text-center">Acciones</th>
+                            {% endif %}
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for med in medicamentos %}
+                        <tr>
+                            <td class="align-middle">{{ med.codigo }}</td>
+                            <td class="align-middle"><strong>{{ med.nombre }}</strong></td>
+                            <td class="align-middle">{{ med.marca }}</td>
+                            <td class="align-middle">{{ med.especie }}</td>
+                            <td class="align-middle">{{ med.edad_minima }} años</td>
+                            <td class="align-middle">{{ med.fecha_emision }}</td>
+                            <td class="align-middle">{{ med.fecha_vencimiento }}</td>
+                            <td class="align-middle">
+                                {% if med.foto %}
+                                <img src="/media/{{ med.foto }}" alt="{{ med.nombre }}" width="60" class="rounded">
+                                {% else %}
+                                <span class="text-muted">Sin foto</span>
+                                {% endif %}
+                            </td>
+                            {% if perms.pobleteApp.change_medicamento or perms.pobleteApp.delete_medicamento %}
+                            <td class="text-center align-middle">
+                                {% if perms.pobleteApp.change_medicamento %}
+                                <a href="{% url 'emedicamento' med.codigo %}" class="btn btn-sm btn-primary">Editar</a>
+                                {% endif %}
+                                {% if perms.pobleteApp.delete_medicamento %}
+                                <button class="btn btn-sm btn-danger" onclick="eliminar('{{ med.codigo }}')">Eliminar</button>
+                                {% endif %}
+                            </td>
+                            {% endif %}
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            
+            <nav aria-label="Page navigation">
+                <ul class="pagination justify-content-center">
+                    {% if medicamentos.has_previous %}
+                    <li class="page-item">
+                        <a class="page-link" href="?page={{ medicamentos.previous_page_number }}">Anterior</a>
+                    </li>
+                    {% else %}
+                    <li class="page-item disabled">
+                        <span class="page-link">Anterior</span>
+                    </li>
+                    {% endif %}
+                    
+                    {% for num in medicamentos.paginator.page_range %}
+                        {% if medicamentos.number == num %}
+                        <li class="page-item active">
+                            <span class="page-link">{{ num }}</span>
+                        </li>
+                        {% elif num > medicamentos.number|add:'-3' and num < medicamentos.number|add:'3' %}
+                        <li class="page-item">
+                            <a class="page-link" href="?page={{ num }}">{{ num }}</a>
+                        </li>
+                        {% endif %}
+                    {% endfor %}
+                    
+                    {% if medicamentos.has_next %}
+                    <li class="page-item">
+                        <a class="page-link" href="?page={{ medicamentos.next_page_number }}">Siguiente</a>
+                    </li>
+                    {% else %}
+                    <li class="page-item disabled">
+                        <span class="page-link">Siguiente</span>
+                    </li>
+                    {% endif %}
+                </ul>
+            </nav>
+            {% else %}
+            <div class="alert alert-info">No hay medicamentos registrados</div>
+            {% endif %}
+            
+            <a href="{% url 'inicio' %}" class="btn btn-secondary">Volver</a>
+        </div>
+    </div>
+</div>
+
+<script>
+    const eliminar = (id) => {
+        Swal.fire({
+            title: "¿Eliminar este medicamento?",
+            text: "Esta acción no se puede revertir",
+            icon: "warning",
+            showCancelButton: true,
+            confirmButtonColor: "#dc3545",
+            cancelButtonColor: "#6c757d",
+            confirmButtonText: "Sí, eliminar",
+            cancelButtonText: "Cancelar"
+        }).then((result) => {
+            if (result.isConfirmed) {
+                window.location.href = '/veterinaria/eliminarmedicamento/' + id;
+            }
+        });
+    }
+    
+    const exportar = () => {
+        let nombre = document.getElementById('id_nombre').value || '0';
+        let marca = document.getElementById('id_marca').value || '0';
+        let especie = document.getElementById('id_especie').value || '0';
+        
+        let url = `/veterinaria/medicamentosexcel/?nombre=${nombre}&marca=${marca}&especie=${especie}`;
+        window.open(url, '_blank');
+    }
+
+    const exportarPDF = () => {
+        let nombre = document.getElementById('id_nombre').value || '0';
+        let marca = document.getElementById('id_marca').value || '0';
+        let especie = document.getElementById('id_especie').value || '0';
+        
+        let url = `/veterinaria/medicamentospdf/?nombre=${nombre}&marca=${marca}&especie=${especie}`;
+        window.open(url, '_blank');
+    }
+</script>
+{% endblock %}

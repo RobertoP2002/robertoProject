@@ -1,0 +1,99 @@
+{% extends 'index.html' %}
+{% block contenido %}
+<div class="container my-4">
+    <h2 class="text-center mb-4">Dashboard</h2>
+    
+    <div class="row g-3 mb-4">
+        <div class="col-md-3">
+            <div class="card text-white bg-primary">
+                <div class="card-body text-center">
+                    <h3>{{ total_clientes }}</h3>
+                    <p class="mb-0">Clientes</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card text-white bg-success">
+                <div class="card-body text-center">
+                    <h3>{{ total_mascotas }}</h3>
+                    <p class="mb-0">Mascotas</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card text-white bg-warning">
+                <div class="card-body text-center">
+                    <h3>{{ total_medicamentos }}</h3>
+                    <p class="mb-0">Medicamentos</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card text-white bg-info">
+                <div class="card-body text-center">
+                    <h3>{{ total_especies }}</h3>
+                    <p class="mb-0">Especies</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0">Mascotas por Especie</h5>
+                </div>
+                <div class="card-body">
+                    <table class="table table-striped">
+                        <thead>
+                            <tr>
+                                <th>Especie</th>
+                                <th>Cantidad</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for item in mascotas_por_especie %}
+                            <tr>
+                                <td>{{ item.especie__nombre }}</td>
+                                <td><strong>{{ item.total }}</strong></td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header bg-success text-white">
+                    <h5 class="mb-0">Top 5 Clientes (más mascotas)</h5>
+                </div>
+                <div class="card-body">
+                    <table class="table table-striped">
+                        <thead>
+                            <tr>
+                                <th>Cliente</th>
+                                <th>Mascotas</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for cliente in clientes_top %}
+                            <tr>
+                                <td>{{ cliente.nombre }} {{ cliente.apellido }}</td>
+                                <td><strong>{{ cliente.num_mascotas }}</strong></td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="mt-3">
+        <a href="{% url 'inicio' %}" class="btn btn-secondary">Volver</a>
+    </div>
+</div>
+{% endblock %}

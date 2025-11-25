@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+{% load static %}
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VETERINARIA L.A PRO</title>
+    <link rel="stylesheet" href="{% static 'css/bootstrap.min.css' %}">
+    <link rel="stylesheet" href="{% static 'css/styles.css' %}">
+    <script src="{% static 'js/bootstrap.bundle.min.js' %}"></script>
+    <script src="{% static 'js/sweetalert2.js' %}"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+</head>
+<body>
+        {% if messages %}
+        {% for msj in messages %}
+            <script>
+                Swal.fire({
+                    icon: '{% if "error" in msj.tags %}error{% else %}success{% endif %}',
+                    title: '{{ msj }}',
+                    confirmButtonColor: '#3085d6',
+                    timer: 3000,
+                    timerProgressBar: true
+                });
+            </script>
+        {% endfor %}
+    {% endif %}
+    <div class="sidebar">
+        <div class="sidebar-header">
+            <img src="{% static 'img/logo.png' %}" alt="Logo" class="sidebar-logo">
+            <div class="sidebar-brand">
+                <div class="brand-name">VETERINARIA L.A PRO</div>
+                <div class="brand-tagline">Gestión Veterinaria</div>
+            </div>
+        </div>
+        
+        <nav class="sidebar-nav">
+            <a href="{% url 'inicio' %}" class="sidebar-link">
+                <span>Inicio</span>
+            </a>
+            
+            {% if perms.pobleteApp.view_cliente %}
+            <a href="{% url 'clientes' %}" class="sidebar-link">
+                <span>Clientes</span>
+            </a>
+            {% endif %}
+            
+            {% if perms.pobleteApp.view_especie %}
+            <a href="{% url 'especies' %}" class="sidebar-link">
+                <span>Especies</span>
+            </a>
+            {% endif %}
+            
+            {% if perms.pobleteApp.view_mascota %}
+            <a href="{% url 'mascotas' %}" class="sidebar-link">
+                <span>Mascotas</span>
+            </a>
+            {% endif %}
+            
+            {% if perms.pobleteApp.view_medicamento %}
+            <a href="{% url 'medicamentos' %}" class="sidebar-link">
+                <span>Medicamentos</span>
+            </a>
+            {% endif %}
+        </nav>
+
+        <div class="sidebar-footer">
+            <div class="user-info">
+                <span>{{ user.username }}</span>
+                {% if user.is_superuser %}
+                <span style="color: #ffd700; font-size: 0.85em;">Admin</span>
+                {% endif %}
+            </div>
+            <form method="post" action="{% url 'logout' %}" class="logout-form">
+                {% csrf_token %}
+                <button type="submit" class="btn-logout">Cerrar Sesión</button>
+            </form>
+        </div>
+    </div>
+
+    <div class="main-content">
+        {% block contenido %}
+        <div class="container">
+            <div class="hero-banner mb-4">
+                <h1>VETERINARIA L.A PRO</h1>
+                <p class="lead" style="font-size: 1.4rem; font-weight: 600;">Sistema de Gestión Veterinaria</p>
+                <p style="font-size: 1.1rem; margin-top: 15px;">Cuidado profesional para perros, gatos, hurones y más</p>
+            </div>
+
+            <h2 class="text-center mb-4">Dashboard</h2>
+            
+            <div class="row g-3 mb-4">
+                <div class="col-md-3">
+                    <a href="{% url 'clientes' %}" style="text-decoration: none;">
+                        <div class="card text-white bg-primary" style="cursor: pointer; transition: transform 0.2s;" onmouseover="this.style.transform='scale(1.05)'" onmouseout="this.style.transform='scale(1)'">
+                            <div class="card-body text-center">
+                                <h2>{{ total_clientes }}</h2>
+                                <p class="mb-0">Clientes</p>
+                            </div>
+                        </div>
+                    </a>
+                </div>
+                <div class="col-md-3">
+                    <a href="{% url 'mascotas' %}" style="text-decoration: none;">
+                        <div class="card text-white bg-success" style="cursor: pointer; transition: transform 0.2s;" onmouseover="this.style.transform='scale(1.05)'" onmouseout="this.style.transform='scale(1)'">
+                            <div class="card-body text-center">
+                                <h2>{{ total_mascotas }}</h2>
+                                <p class="mb-0">Mascotas</p>
+                            </div>
+                        </div>
+                    </a>
+                </div>
+                <div class="col-md-3">
+                    <a href="{% url 'medicamentos' %}" style="text-decoration: none;">
+                        <div class="card text-white bg-warning" style="cursor: pointer; transition: transform 0.2s;" onmouseover="this.style.transform='scale(1.05)'" onmouseout="this.style.transform='scale(1)'">
+                            <div class="card-body text-center">
+                                <h2>{{ total_medicamentos }}</h2>
+                                <p class="mb-0">Medicamentos</p>
+                            </div>
+                        </div>
+                    </a>
+                </div>
+                <div class="col-md-3">
+                    <a href="{% url 'especies' %}" style="text-decoration: none;">
+                        <div class="card text-white bg-info" style="cursor: pointer; transition: transform 0.2s;" onmouseover="this.style.transform='scale(1.05)'" onmouseout="this.style.transform='scale(1)'">
+                            <div class="card-body text-center">
+                                <h2>{{ total_especies }}</h2>
+                                <p class="mb-0">Especies</p>
+                            </div>
+                        </div>
+                    </a>
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="col-md-12">
+                    <div class="card shadow-lg">
+                        <div class="card-header bg-primary text-white">
+                            <h5 class="mb-0 text-center">Distribución de Mascotas por Especie</h5>
+                        </div>
+                        <div class="card-body" style="padding: 40px;">
+                            <div style="max-width: 600px; margin: 0 auto;">
+                                <canvas id="mascotasChart"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <script src="{% static 'js/graficos.js' %}"></script>
+        {% endblock %}
+    </div>
+</body>
+</html>
