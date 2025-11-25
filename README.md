@@ -1,0 +1,1 @@
+Sistema de gestion para veterinaria, con 3 diferentes grupos y sus distintos permisos(Admin, veterinario, recepcionista), para ocuparlo crear super user en el terminal, base de datos ocupada con XAMPP (MySQL)
